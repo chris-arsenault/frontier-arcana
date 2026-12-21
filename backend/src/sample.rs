@@ -7,7 +7,8 @@ use anthropic::{ApiErrorKind, CallError};
 use lambda_http::http::StatusCode;
 use serde::{Deserialize, Serialize};
 
-const MODEL: &str = "anthropic.claude-haiku-5-5";
+/// The permission in `infrastructure/terraform/api.tf` names the same model.
+const MODEL: &str = "global.anthropic.claude-haiku-5-5";
 const MAX_TOKENS: i64 = 8192;
 /// Together with the site's daily limit, this bounds the daily cost.
 /// `client/claude.js` reports the same number to pages.

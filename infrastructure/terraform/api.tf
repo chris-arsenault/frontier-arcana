@@ -40,9 +40,15 @@ resource "aws_iam_role_policy" "claude" {
     Version = "2012-10-17"
     Statement = [
       {
-        Effect   = "Allow"
-        Action   = "bedrock-mantle:CreateInference"
-        Resource = "arn:aws:bedrock-mantle:${local.region}:${data.aws_caller_identity.current.account_id}:project/*"
+        Effect = "Allow"
+        Action = "bedrock:InvokeModel"
+        # The global inference profile, and the model it routes to here and in
+        # other regions.
+        Resource = [
+          "arn:aws:bedrock:${local.region}:${data.aws_caller_identity.current.account_id}:inference-profile/global.anthropic.claude-haiku-5-5",
+          "arn:aws:bedrock:${local.region}::foundation-model/anthropic.claude-haiku-5-5",
+          "arn:aws:bedrock:::foundation-model/anthropic.claude-haiku-5-5",
+        ]
       },
       {
         Effect   = "Allow"

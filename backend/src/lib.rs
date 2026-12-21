@@ -6,7 +6,7 @@ mod apps;
 mod limits;
 mod sample;
 
-use anthropic::platforms::bedrock_mantle::{Client, ClientBuilder};
+use anthropic::platforms::bedrock::{Client, ClientBuilder};
 use lambda_http::http::{Method, StatusCode};
 use lambda_http::request::RequestContext;
 use lambda_http::{Body, Error, Request, RequestExt, Response, run, service_fn, tracing};
