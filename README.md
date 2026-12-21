@@ -6,59 +6,15 @@ account.
 
 ## Publish a page
 
-1. Put `index.html` at the top of a repository owned by an account in
-   `publishers` ([publish.tf](infrastructure/terraform/publish.tf)). The
-   repository can be private.
-2. Add `.github/workflows/publish.yml`:
+Tell a coding agent, in the page's repository:
 
-   ```yaml
-   on: { push: { branches: [main] } }
-   permissions: { id-token: write, contents: read }
-   jobs:
-     publish:
-       uses: chris-arsenault/frontier-arcana/.github/workflows/publish-page.yml@main
-   ```
+> Read this and publish my page:
+> https://raw.githubusercontent.com/chris-arsenault/frontier-arcana/main/INTEGRATION.md
 
-3. Push to `main`. The page is at
-   `https://frontierarcana.com/<repository name in lowercase>/` and on the
-   landing page.
+[INTEGRATION.md](INTEGRATION.md) covers setup, updates, the landing page card,
+asking Claude and fixing a failed publish.
 
-Every push to `main` publishes again. Files deleted from the repository are
-deleted from the site. Everything in the repository becomes public on the site
-except Markdown files and names that start with a dot. Link to other files with
-relative paths (`style.css`, not `/style.css`).
-
-The landing page card comes from the page's HTML:
-
-| Card | Source |
-| ---- | ------ |
-| Name | `<title>`, or the repository name |
-| Description | `<meta name="description">`, or the `claude:search` tag of a Claude artifact |
-| Image | `<meta property="og:image">`, if there is one |
-
-The first repository to use a name keeps it. If another account publishes a
-repository with the same name, its publish run fails and says so.
-
-## Ask Claude from a page
-
-Publishing adds [claude.js](client/claude.js) to every HTML file. It gives pages
-the same `window.claude` as a Claude artifact, so a page built in Claude works
-unchanged:
-
-```js
-const sample = await window.claude.use("sample");
-const { text } = await sample("Write a haiku about rain");
-```
-
-`sample` takes a prompt or a list of `{ role, content }` turns, and
-`sample.json` returns parsed JSON. `signal` and `onText` work; the text arrives
-in one piece. Images, tools and the other artifact features (`db`, `room` and
-so on) are not available: `use` returns `null` for them. The model is always
-Claude Haiku 5.5, and a prompt can be up to 64 KiB.
-
-Each network address gets 20 requests an hour, and the whole site gets 500 a
-day. Past that, `sample` rejects with the code `rate_limited`, so a page should
-still make sense without an answer. The numbers are in
+The first repository to use a name keeps it. Request limits are in
 [limits.rs](backend/src/limits.rs).
 
 ## Operate it
@@ -72,6 +28,7 @@ still make sense without an answer. The numbers are in
 
 ## Contents
 
+- `INTEGRATION.md`: the guide for agents working in page repositories.
 - `site/`: the landing page.
 - `client/claude.js`: the browser side of `window.claude`.
 - `backend/`: the function that asks Claude, counts requests and lists pages.

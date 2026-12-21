@@ -1,7 +1,8 @@
 # Repository Instructions
 
 `frontier-arcana` hosts small HTML pages at frontierarcana.com and lets them ask
-Claude. See [README.md](README.md) for how pages publish and what they can call.
+Claude. See [INTEGRATION.md](INTEGRATION.md) for how pages publish and what they
+can call.
 
 - Pages come from other repositories and have no lint, test or build step. Keep
   publishing to one workflow file and one push.
@@ -17,4 +18,7 @@ Claude. See [README.md](README.md) for how pages publish and what they can call.
   results and error codes the same so pages run in both places.
 - `publish/publish.py` writes `app.json` and `backend/src/apps.rs` reads it.
   Change them together.
+- Agents in page repositories read `INTEGRATION.md` by URL and see nothing else
+  here. Keep it complete on its own, at the same address, and update it with any
+  change to publishing, `claude.js` or the limits.
 - Run `make ci` before committing.

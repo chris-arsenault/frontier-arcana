@@ -1,5 +1,5 @@
 # Publishes the calling repository to frontierarcana.com/<repository name>/. See
-# the README for the file a page repository needs.
+# INTEGRATION.md for the file a page repository needs.
 name: Publish page
 
 on:
