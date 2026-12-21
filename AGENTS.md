@@ -16,6 +16,8 @@ can call.
 - This repository must stay public. Private page repositories call its workflow.
 - `claude.js` follows the `sample` contract of Claude artifacts. Keep names,
   results and error codes the same so pages run in both places.
+- `footer.js` runs inside pages it knows nothing about. Keep it out of their
+  layout and styles, and check it against full-screen and scroll-locked pages.
 - `publish/publish.py` writes `app.json` and `backend/src/apps.rs` reads it.
   Change them together.
 - Agents in page repositories read `INTEGRATION.md` by URL and see nothing else

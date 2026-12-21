@@ -95,6 +95,11 @@ minute or two. Files you delete from the repository disappear from the site.
   visitor's browser and ask Claude. If an idea needs more, tell the person it
   has to be arranged with chris-arsenault.
 - **Never put a key or password in the page.** Everyone can read it.
+- **The site adds a small footer** below the end of every page, just past the
+  first screen on short ones, with a link back to the landing page. Do not add
+  your own. The exception is a page that locks scrolling (`overflow: hidden` on
+  `html` or `body`) or keeps the whole screen covered: the footer cannot be seen
+  there, so put a small "Back to the frontier" link to `/` in the page.
 
 The landing page at `https://frontierarcana.com/` lists every page. Its card comes
 from `index.html`:

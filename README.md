@@ -31,6 +31,7 @@ The first repository to use a name keeps it. Request limits are in
 - `INTEGRATION.md`: the guide for agents working in page repositories.
 - `site/`: the landing page.
 - `client/claude.js`: the browser side of `window.claude`.
+- `client/footer.js`: the footer under every page, served as part of `claude.js`.
 - `backend/`: the function that asks Claude, counts requests and lists pages.
 - `publish/`: the script the publish workflow runs.
 - `infrastructure/terraform/`: the site, function, guest identity pool and

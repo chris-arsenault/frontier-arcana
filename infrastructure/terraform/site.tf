@@ -21,5 +21,6 @@ resource "aws_s3_object" "claude_js" {
       apiUrl         = aws_lambda_function_url.claude.function_url
     })};",
     file("${path.module}/../../client/claude.js"),
+    file("${path.module}/../../client/footer.js"),
   ])
 }
