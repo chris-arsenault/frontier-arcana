@@ -3,10 +3,6 @@ name = "frontier-arcana-claude"
 version = "0.1.0"
 edition = "2024"
 
-[[bin]]
-name = "frontier-arcana-claude"
-path = "src/main.rs"
-
 [dependencies]
 anthropic = { version = "0.3", features = ["bedrock"] }
 aws-config = { version = "1", features = ["behavior-version-latest"] }
