@@ -1,0 +1,32 @@
+# Publishes the calling repository to frontierarcana.com/<repository name>/. See
+# the README for the file a page repository needs.
+name: Publish page
+
+on:
+  workflow_call:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: publish-page-${{ github.repository }}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          path: app
+          persist-credentials: false
+      - uses: actions/checkout@v6
+        with:
+          repository: chris-arsenault/frontier-arcana
+          path: frontier-arcana
+          persist-credentials: false
+      - uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: arn:aws:iam::559098897826:role/frontier-arcana-publish
+          aws-region: us-east-1
+      - run: python3 frontier-arcana/publish/publish.py app "$GITHUB_REPOSITORY" frontier-arcana-frontend-559098897826

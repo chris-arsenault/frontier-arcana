@@ -1,0 +1,38 @@
+{
+  "version": "2.0",
+  "routeKey": "$default",
+  "rawPath": "/sample",
+  "rawQueryString": "",
+  "headers": { "content-type": "application/json", "host": "example.lambda-url.us-east-1.on.aws" },
+  "requestContext": {
+    "accountId": "123456789012",
+    "apiId": "example",
+    "authorizer": {
+      "iam": {
+        "accessKey": "ASIAEXAMPLE",
+        "accountId": "123456789012",
+        "callerId": "AROAEXAMPLE:CognitoIdentityCredentials",
+        "cognitoIdentity": null,
+        "principalOrgId": null,
+        "userArn": "arn:aws:sts::123456789012:assumed-role/frontier-arcana-guest/CognitoIdentityCredentials",
+        "userId": "AROAEXAMPLE:CognitoIdentityCredentials"
+      }
+    },
+    "domainName": "example.lambda-url.us-east-1.on.aws",
+    "domainPrefix": "example",
+    "http": {
+      "method": "POST",
+      "path": "/sample",
+      "protocol": "HTTP/1.1",
+      "sourceIp": "203.0.113.7",
+      "userAgent": "Mozilla/5.0"
+    },
+    "requestId": "id",
+    "routeKey": "$default",
+    "stage": "$default",
+    "time": "20/Dec/2026:19:03:58 +0000",
+    "timeEpoch": 1797793438000
+  },
+  "body": "{\"messages\":[{\"role\":\"user\",\"content\":\"hi\"}]}",
+  "isBase64Encoded": false
+}

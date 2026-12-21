@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Frontier Arcana</title>
+    <meta name="description" content="Small strange web pages." />
+    <script src="/claude.js"></script>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --paper: light-dark(#f6f3ea, #16141d);
+        --card: light-dark(#fffdf6, #201d2a);
+        --ink: light-dark(#26222f, #ece7d8);
+        --quiet: light-dark(#645d70, #a49db0);
+        --line: light-dark(#d9d2c0, #38334a);
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0 auto;
+        max-width: 64rem;
+        padding: clamp(2rem, 8vw, 5rem) 1.25rem;
+        font: 1.0625rem/1.5 ui-serif, Georgia, serif;
+        background: var(--paper);
+        color: var(--ink);
+      }
+      h1 { margin: 0 0 2rem; font-size: clamp(2.5rem, 8vw, 4rem); font-weight: 500; line-height: 1; }
+      #pages {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(17rem, 100%), 1fr));
+        gap: 1rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+      a {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        border: 1px solid var(--line);
+        border-radius: 0.5rem;
+        overflow: hidden;
+        background: var(--card);
+        color: inherit;
+        text-decoration: none;
+      }
+      a:hover, a:focus-visible { border-color: currentColor; }
+      img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+      .words { padding: 1rem; overflow-wrap: anywhere; }
+      h2 { margin: 0; font-size: 1.25rem; font-weight: 600; line-height: 1.25; }
+      .words p {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 4;
+        overflow: hidden;
+        margin: 0.5rem 0 0;
+        color: var(--quiet);
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Frontier Arcana</h1>
+    <p id="status" role="status"></p>
+    <ul id="pages"></ul>
+    <script>
+      const statusLine = document.getElementById("status");
+      const element = (tag, text) => Object.assign(document.createElement(tag), { textContent: text });
+
+      function card({ path, name, description, image }) {
+        const link = document.createElement("a");
+        link.href = `/${path}/`;
+        if (image) {
+          const picture = Object.assign(new Image(), { src: new URL(image, link.href), alt: "" });
+          picture.onerror = () => picture.remove();
+          link.append(picture);
+        }
+        const words = Object.assign(document.createElement("div"), { className: "words" });
+        words.append(element("h2", name));
+        if (description) words.append(element("p", description));
+        link.append(words);
+        const item = document.createElement("li");
+        item.append(link);
+        return item;
+      }
+
+      (async () => {
+        try {
+          const apps = await frontierArcana.apps();
+          // This page also answers addresses that don't exist, such as a page's
+          // address without its final slash.
+          const path = location.pathname.slice(1).toLowerCase();
+          const wanted = apps.find((app) => app.path === path);
+          if (wanted) return location.replace(`/${wanted.path}/${location.search}${location.hash}`);
+          if (path) statusLine.textContent = "There's nothing at that address. Here's everything else.";
+          else if (!apps.length) statusLine.textContent = "Nothing here yet.";
+          document.getElementById("pages").append(...apps.map(card));
+        } catch {
+          statusLine.textContent = "The list didn't load. Reload to try again.";
+        }
+      })();
+    </script>
+  </body>
+</html>
