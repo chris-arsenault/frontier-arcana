@@ -15,6 +15,8 @@ from html.parser import HTMLParser
 from pathlib import Path
 
 SCRIPT = b'<script src="/claude.js"></script>'
+# The repository whose page is also the site's home page.
+HOME = "BZedhub/Main-Town"
 NO_CACHE = ["--cache-control", "no-cache"]
 
 
@@ -70,6 +72,11 @@ def add_script(html):
     return SCRIPT + html
 
 
+def at_root(html, path):
+    """The home page as served from "/", with its relative files still in its folder."""
+    return html.replace(SCRIPT, b'<base href="/%s/">' % path.encode() + SCRIPT, 1)
+
+
 def build(source, site, repository):
     """Copies the public files of `source` to `site`, ready to upload."""
     if not (source / "index.html").is_file():
@@ -95,6 +102,14 @@ def check_folder_is_free(bucket, app):
         sys.exit(f"frontierarcana.com/{app['path']}/ belongs to {owner}. Rename this repository to publish it.")
 
 
+def put_page(bucket, key, page):
+    subprocess.run(
+        ["aws", "s3api", "put-object", "--bucket", bucket, "--key", key,
+         "--body", page, "--content-type", "text/html", *NO_CACHE],
+        check=True, stdout=subprocess.DEVNULL,
+    )  # fmt: skip
+
+
 def upload(bucket, site, app):
     # S3 has no directory index, so the page is also stored under the folder's
     # own address, "<path>/". The empty --exclude keeps sync from deleting it.
@@ -103,11 +118,11 @@ def upload(bucket, site, app):
         ["aws", "s3", "sync", site, target, "--delete", "--exclude", "", "--no-progress", *NO_CACHE],
         check=True,
     )
-    subprocess.run(
-        ["aws", "s3api", "put-object", "--bucket", bucket, "--key", f"{app['path']}/",
-         "--body", site / "index.html", "--content-type", "text/html", *NO_CACHE],
-        check=True, stdout=subprocess.DEVNULL,
-    )  # fmt: skip
+    put_page(bucket, f"{app['path']}/", site / "index.html")
+    if app["repository"] == HOME:
+        home = site.parent / "home.html"
+        home.write_bytes(at_root((site / "index.html").read_bytes(), app["path"]))
+        put_page(bucket, "index.html", home)
 
 
 def main():

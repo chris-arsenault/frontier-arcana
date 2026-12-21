@@ -95,11 +95,6 @@ minute or two. Files you delete from the repository disappear from the site.
   visitor's browser and ask Claude. If an idea needs more, tell the person it
   has to be arranged with chris-arsenault.
 - **Never put a key or password in the page.** Everyone can read it.
-- **The site adds a small footer** below the end of every page, just past the
-  first screen on short ones, with a link back to the landing page. Do not add
-  your own. The exception is a page that locks scrolling (`overflow: hidden` on
-  `html` or `body`) or keeps the whole screen covered: the footer cannot be seen
-  there, so put a small "Back to the frontier" link to `/` in the page.
 
 The landing page at `https://frontierarcana.com/` lists every page. Its card comes
 from `index.html`:
@@ -111,6 +106,19 @@ from `index.html`:
 | Image | `<meta property="og:image">`, if there is one. A relative path works. |
 
 Every page also gets its own storefront there, so a picture is optional. Give each page a real title and a one-sentence description.
+
+## The home page
+
+`BZedhub/Main-Town` is the home page. Every push to its `main` replaces
+`https://frontierarcana.com/` as well as `/main-town/`, including the title and
+description that show when someone shares the link. Only that repository can do this.
+
+At `/`, the page is served with `<base href="/main-town/">`, so relative paths
+work in both places. Two things to know when changing it:
+
+- A link to `#section` leaves `/` for `/main-town/#section`. Scroll with
+  JavaScript instead.
+- It also answers every address that doesn't exist, with status 200.
 
 ## Ask Claude
 

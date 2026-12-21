@@ -1,5 +1,5 @@
-# The role publish-page.yml assumes. It can write page folders and nothing else:
-# "*/*" leaves the files at the bucket root out of reach.
+# The role publish-page.yml assumes. It can write page folders and the home page.
+# "*/*" leaves the other files at the bucket root out of reach.
 
 locals {
   # GitHub accounts whose repositories may publish from main.
@@ -55,6 +55,11 @@ resource "aws_iam_role_policy" "publish" {
         Effect   = "Allow"
         Action   = ["s3:PutObject", "s3:DeleteObject", "s3:AbortMultipartUpload"]
         Resource = "arn:aws:s3:::${module.site.bucket_name}/*/*"
+      },
+      {
+        Effect   = "Allow"
+        Action   = "s3:PutObject"
+        Resource = "arn:aws:s3:::${module.site.bucket_name}/index.html"
       },
     ]
   })

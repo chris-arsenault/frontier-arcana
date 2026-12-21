@@ -1,6 +1,6 @@
 import unittest
 
-from publish import add_script, describe
+from publish import add_script, at_root, describe
 
 
 class PublishTest(unittest.TestCase):
@@ -22,6 +22,13 @@ class PublishTest(unittest.TestCase):
             b"<html><HEAD lang=en>" + script + b"<script>1</script></HEAD><header>",
         )
         self.assertEqual(add_script(b"<!doctype html><p>hi"), b"<!doctype html>" + script + b"<p>hi")
+
+    def test_home_page_finds_its_files_from_the_root(self):
+        page = add_script(b"<head><link href=a.css></head>")
+        self.assertEqual(
+            at_root(page, "main-town"),
+            b'<head><base href="/main-town/"><script src="/claude.js"></script><link href=a.css></head>',
+        )
 
 
 if __name__ == "__main__":

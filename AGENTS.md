@@ -16,10 +16,10 @@ can call.
 - This repository must stay public. Private page repositories call its workflow.
 - `claude.js` follows the `sample` contract of Claude artifacts. Keep names,
   results and error codes the same so pages run in both places.
-- The landing page is the live copy of `BZedhub/Main-Town`. `site/index.html` only
-  loads it, so design changes belong in that repository.
-- `footer.js` runs inside pages it knows nothing about. Keep it out of their
-  layout and styles, and check it against full-screen and scroll-locked pages.
+- The home page belongs to `BZedhub/Main-Town`. Each push there replaces the
+  bucket's root `index.html`, so design changes belong in that repository.
+  `site/index.html` is a stand-in: editing it puts it back until the next push.
+- Add nothing visible to other people's pages.
 - `publish/publish.py` writes `app.json` and `backend/src/apps.rs` reads it.
   Change them together.
 - Agents in page repositories read `INTEGRATION.md` by URL and see nothing else

@@ -13,16 +13,15 @@
   </head>
   <body>
     <script type="module">
-      // The front page is BZedhub/Main-Town, published like any other page. This
-      // shows its live copy here, so each push to that repository updates it.
-      // <base> keeps its relative files pointing at its own folder.
+      // Stands in for the home page until BZedhub/Main-Town publishes over this
+      // file (see publish.py), by showing the copy in that page's own folder.
       const SCRIPT = /<script src="\/claude\.js">/;
       try {
         const town = await (await fetch("/main-town/")).text();
         // An address with no page answers with this file, which has no such tag.
         if (!SCRIPT.test(town)) throw new Error("Main-Town is not published");
         document.open();
-        document.write(town.replace(SCRIPT, '<base href="/main-town/"><script src="/claude.js" data-landing>'));
+        document.write(town.replace(SCRIPT, '<base href="/main-town/">$&'));
         document.close();
       } catch {
         document.body.innerHTML = "<p role='alert'>The town didn't load. Reload to try again.</p>";

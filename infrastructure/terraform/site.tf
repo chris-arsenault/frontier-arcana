@@ -1,4 +1,5 @@
-# The landing page and claude.js at the bucket root. Each published repository
+# The bucket root: claude.js, and an index.html that stands in for the home page
+# until publish.py replaces it. Each published repository
 # has one folder beside them, which Terraform does not manage.
 module "site" {
   source         = "git::https://github.com/chris-arsenault/ahara-tf-patterns.git//modules/website"
@@ -21,6 +22,5 @@ resource "aws_s3_object" "claude_js" {
       apiUrl         = aws_lambda_function_url.claude.function_url
     })};",
     file("${path.module}/../../client/claude.js"),
-    file("${path.module}/../../client/footer.js"),
   ])
 }
