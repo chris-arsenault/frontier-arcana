@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Frontier Arcana</title>
-    <meta name="description" content="Things keep crawling out of the dark. We give them web addresses." />
+    <meta name="description" content="They were buried before there were words. Down in the dark, they have been practicing ours." />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath fill='%23ff7657' d='M1 0h1v1h4V0h1v2h1v4H7v2H6V6H5v2H3V6H2v2H1V6H0V2h1z'/%3E%3Cpath fill='%23fff' d='M2 2h4v3H2z'/%3E%3Cpath fill='%230d3a36' d='M4 3h2v2H4z'/%3E%3C/svg%3E" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -101,7 +101,7 @@
   <body>
     <header>
       <h1>Frontier Arcana</h1>
-      <p id="status" role="status">Things keep crawling out of the dark. We give them web addresses.</p>
+      <p id="status" role="status">They were buried before there were words. Down in the dark, they have been practicing ours.</p>
     </header>
     <main>
       <svg id="edge" aria-hidden="true" shape-rendering="crispEdges"></svg>
@@ -278,10 +278,10 @@
           const path = location.pathname.slice(1).toLowerCase();
           const wanted = apps.find((app) => app.path === path);
           if (wanted) return location.replace(`/${wanted.path}/${location.search}${location.hash}`);
-          if (path) statusLine.textContent = "There's nothing at that address. Here's everything else.";
+          if (path) statusLine.textContent = "Nothing answers at that address. These do.";
           pages.append(...apps.map(entry));
           if (!apps.length) {
-            if (!path) statusLine.textContent = "Nothing has crawled out of the dark yet. It is looking at you, though.";
+            if (!path) statusLine.textContent = "The earth has not opened yet. Beneath it, something has opened its eyes.";
             const watchers = ["it", "waits", "for", "something", "odd", "to do", "here", "soon"].map(oddity);
             pages.append(...watchers.map((watcher) => {
               watcher.classList.add("hiding");
