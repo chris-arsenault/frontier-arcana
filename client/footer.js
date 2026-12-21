@@ -24,14 +24,14 @@
         flex-wrap: wrap;
         justify-content: space-between;
         gap: 4px 24px;
-        padding: 12px clamp(20px, 4vw, 56px);
-        background: #0d3a36;
-        color: #c5b3ff;
+        padding: 12px max(16px, 3vw);
+        background: #260d1b;
+        color: #f3c3b0;
         font: 500 14px/20px "Familjen Grotesk", system-ui, sans-serif;
       }
       a { color: inherit; text-underline-offset: 3px; }
-      a:hover { color: #ffd155; }
-      a:focus-visible { outline: 2px solid #ffd155; outline-offset: 3px; }
+      a:hover { color: #f2b233; }
+      a:focus-visible { outline: 2px solid #f2b233; outline-offset: 3px; }
     </style>
     <footer>
       ${isLanding ? "" : `<a href="${location.origin}/">Back to the frontier</a>`}

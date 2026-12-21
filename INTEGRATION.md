@@ -110,8 +110,7 @@ from `index.html`:
 | Description | `<meta name="description">`, or the `claude:search` tag of a Claude artifact |
 | Image | `<meta property="og:image">`, if there is one. A relative path works. |
 
-Every page also gets its own creature there, drawn from the repository name, so a
-picture is optional. Give each page a real title and a one-sentence description.
+Every page also gets its own storefront there, so a picture is optional. Give each page a real title and a one-sentence description.
 
 ## Ask Claude
 

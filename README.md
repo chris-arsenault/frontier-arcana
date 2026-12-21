@@ -29,7 +29,7 @@ The first repository to use a name keeps it. Request limits are in
 ## Contents
 
 - `INTEGRATION.md`: the guide for agents working in page repositories.
-- `site/`: the landing page.
+- `site/`: shows the published BZedhub/Main-Town page as the landing page.
 - `client/claude.js`: the browser side of `window.claude`.
 - `client/footer.js`: the footer under every page, served as part of `claude.js`.
 - `backend/`: the function that asks Claude, counts requests and lists pages.
