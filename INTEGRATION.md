@@ -79,6 +79,25 @@ files and tell them which path each one goes at.
 Change the files, commit, and push to `main`. The live page is replaced within a
 minute or two. Files you delete from the repository disappear from the site.
 
+## Keep several pages in one repository
+
+Put each page in `apps/<name>/index.html` with its assets next to it. Use
+lowercase letters, digits and hyphens for folder names. Each folder publishes
+to `https://frontierarcana.com/<name>/` and gets its own card. Only these
+folders are uploaded, and the same public-file rules apply inside each one.
+
+Use the workflow from step 2, with this added under the `publish` job,
+next to `uses`.
+
+```yaml
+    with:
+      layout: folders
+```
+
+Every push to `main` republishes each folder. Removing or renaming a whole
+page folder leaves its old URL published. To take it down, contact
+chris-arsenault. Main-Town uses the repository-root layout.
+
 ## Rules for pages
 
 - **Plain files only.** Nothing is built or installed when publishing. Write
@@ -174,7 +193,7 @@ Read the log with `gh run view <run id> --log-failed`.
 | Message | What to do |
 | ------- | ---------- |
 | `There is no index.html at the top of the repository.` | Move or rename the page. |
-| `... belongs to <owner>/<repository>. Rename this repository to publish it.` | Another repository uses the name. Pick a new one with the person. |
+| `... belongs to <owner>/<repository>. Choose a different page name.` | Another repository uses the name. Rename the page folder or, for the repository-root layout, rename the repository. |
 | `Not authorized to perform sts:AssumeRoleWithWebIdentity` | The push was not to `main`, or the repository belongs to another account. |
 | `... is requesting 'id-token: write', but is only allowed 'id-token: none'` | The `permissions` line is missing from `publish.yml`. This one shows on the run's web page, not in the log. |
 

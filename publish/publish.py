@@ -1,9 +1,10 @@
-"""Publishes the repository in ./app to its folder on frontierarcana.com.
+"""Publishes one or more pages from the calling repository to frontierarcana.com.
 
 Called by .github/workflows/publish-page.yml with AWS credentials in place:
-    publish.py SOURCE_DIRECTORY OWNER/REPOSITORY BUCKET
+    publish.py SOURCE_DIRECTORY OWNER/REPOSITORY BUCKET [--layout single|folders]
 """
 
+import argparse
 import json
 import re
 import shutil
@@ -48,11 +49,11 @@ class Head(HTMLParser):
             self._in_title = False
 
 
-def describe(html, repository):
+def describe(html, repository, name=None):
     """The app.json for a page. backend/src/apps.rs reads it."""
     head = Head()
     head.feed(html)
-    name = repository.split("/")[1]
+    name = name or repository.split("/")[1]
     return {
         "path": name.lower(),
         "name": (head.title or "").strip() or name,
@@ -77,12 +78,14 @@ def at_root(html, path):
     return html.replace(SCRIPT, b'<base href="/%s/">' % path.encode() + SCRIPT, 1)
 
 
-def build(source, site, repository):
+def build(source, site, repository, name=None):
     """Copies the public files of `source` to `site`, ready to upload."""
     if not (source / "index.html").is_file():
-        sys.exit("There is no index.html at the top of the repository.")
+        if name is None:
+            sys.exit("There is no index.html at the top of the repository.")
+        sys.exit(f"There is no index.html in apps/{name}/.")
     shutil.copytree(source, site, ignore=shutil.ignore_patterns(".*", "*.md"))
-    app = describe((site / "index.html").read_text("utf-8", "replace"), repository)
+    app = describe((site / "index.html").read_text("utf-8", "replace"), repository, name)
     for page in [*site.rglob("*.html"), *site.rglob("*.htm")]:
         page.write_bytes(add_script(page.read_bytes()))
     (site / "app.json").write_text(json.dumps(app))
@@ -99,7 +102,7 @@ def check_folder_is_free(bucket, app):
         sys.exit(result.stderr)
     owner = json.loads(result.stdout)["repository"]
     if owner != app["repository"]:
-        sys.exit(f"frontierarcana.com/{app['path']}/ belongs to {owner}. Rename this repository to publish it.")
+        sys.exit(f"frontierarcana.com/{app['path']}/ belongs to {owner}. Choose a different page name.")
 
 
 def put_page(bucket, key, page):
@@ -125,14 +128,47 @@ def upload(bucket, site, app):
         put_page(bucket, "index.html", home)
 
 
+def page_sources(source, repository, layout):
+    if layout == "single":
+        return [(source, None)]
+    if repository.casefold() == HOME.casefold():
+        sys.exit(f"{HOME} must publish its home page from the repository root.")
+
+    apps = source / "apps"
+    if not apps.is_dir():
+        sys.exit("There are no page folders in apps/.")
+    folders = sorted(
+        folder for folder in apps.iterdir()
+        if folder.is_dir() and not folder.name.startswith(".")
+    )
+    if not folders:
+        sys.exit("There are no page folders in apps/.")
+    for folder in folders:
+        if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", folder.name):
+            sys.exit(f"Invalid page folder apps/{folder.name}/. Use lowercase letters, digits and hyphens.")
+        if folder.name == "main-town":
+            sys.exit(f"The main-town page belongs to {HOME}.")
+    return [(folder, folder.name) for folder in folders]
+
+
 def main():
-    source, repository, bucket = sys.argv[1:]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("source", type=Path)
+    parser.add_argument("repository")
+    parser.add_argument("bucket")
+    parser.add_argument("--layout", choices=("single", "folders"), default="single")
+    args = parser.parse_args()
+
     with tempfile.TemporaryDirectory() as directory:
-        site = Path(directory) / "site"
-        app = build(Path(source), site, repository)
-        check_folder_is_free(bucket, app)
-        upload(bucket, site, app)
-    print(f"Published {app['name']} to https://frontierarcana.com/{app['path']}/")
+        pages = []
+        for source, name in page_sources(args.source, args.repository, args.layout):
+            site = Path(directory) / (name or "site")
+            app = build(source, site, args.repository, name)
+            check_folder_is_free(args.bucket, app)
+            pages.append((site, app))
+        for site, app in pages:
+            upload(args.bucket, site, app)
+            print(f"Published {app['name']} to https://frontierarcana.com/{app['path']}/")
 
 
 if __name__ == "__main__":

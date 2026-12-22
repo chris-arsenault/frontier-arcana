@@ -1,9 +1,14 @@
-# Publishes the calling repository to frontierarcana.com/<repository name>/. See
+# Publishes pages from the calling repository to frontierarcana.com. See
 # INTEGRATION.md for the file a page repository needs.
 name: Publish page
 
 on:
   workflow_call:
+    inputs:
+      layout:
+        type: string
+        default: single
+        description: Publish the repository root (single) or each app under apps/ (folders).
 
 permissions:
   id-token: write
@@ -29,4 +34,6 @@ jobs:
         with:
           role-to-assume: arn:aws:iam::559098897826:role/frontier-arcana-publish
           aws-region: us-east-1
-      - run: python3 frontier-arcana/publish/publish.py app "$GITHUB_REPOSITORY" frontier-arcana-frontend-559098897826
+      - run: python3 frontier-arcana/publish/publish.py app "$GITHUB_REPOSITORY" frontier-arcana-frontend-559098897826 --layout "$PAGE_LAYOUT"
+        env:
+          PAGE_LAYOUT: ${{ inputs.layout }}
