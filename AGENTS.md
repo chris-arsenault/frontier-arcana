@@ -4,6 +4,20 @@
 Claude. See [INTEGRATION.md](INTEGRATION.md) for how pages publish and what they
 can call.
 
+## What Arcana means here
+
+Think cantrips, specialist knowledge, and hidden lore. Arcana can be the
+obscure rules, jargon, and mechanics that insiders know, whether they come
+from tax law, a legacy codebase, or plumbing codes. It can also be occult
+lore, elixirs, and esoteric practices in the spirit of Renaissance
+alchemists pursuing nature's secrets.
+
+Tarot is one subject on Frontier Arcana. Let each page's own subject
+determine its visuals, language, and interactions. Use decks, divination,
+and tarot imagery only where they belong to that subject.
+
+## Publishing and platform
+
 - Pages come from other repositories and have no lint, test or build step. Keep
   publishing to one workflow file and one push.
 - Visitors have no accounts. Access control is the guest identity pool in
