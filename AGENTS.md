@@ -18,8 +18,9 @@ and tarot imagery only where they belong to that subject.
 
 ## Publishing and platform
 
-- Pages come from other repositories and have no lint, test or build step. Keep
-  publishing to one workflow file and one push.
+- Publish static files from the calling repository or its named build artifact.
+  Keep builds and tests in the caller, separate from the publishing role.
+  Preserve one workflow file and one push for simple HTML pages.
 - Visitors have no accounts. Access control is the guest identity pool in
   `guests.tf` plus the limits in `backend/src/limits.rs`. Do not connect the
   site to Ahara sign-in.

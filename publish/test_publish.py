@@ -62,6 +62,39 @@ class PublishTest(unittest.TestCase):
         self.assertEqual(published["ru-ai"]["repository"], "chris-arsenault/websites")
         self.assertEqual(check.call_count, 2)
 
+    def test_built_site_keeps_nested_assets_and_card_under_caller_name(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "private.ts").write_text("source")
+            site = root / "app"
+            (site / "assets").mkdir(parents=True)
+            (site / "assets" / "main-abc.js").write_text("start()")
+            (site / "index.html").write_text(
+                '<head><title>Game</title><meta property="og:image" content="./cover.webp">'
+                '<script type="module" src="./assets/main-abc.js"></script></head>'
+            )
+            (site / "cover.webp").write_bytes(b"cover")
+
+            def inspect(bucket, page, app):
+                self.assertEqual(app["path"], "my-game")
+                self.assertEqual(app["image"], "./cover.webp")
+                self.assertEqual((page / "cover.webp").read_bytes(), b"cover")
+                self.assertEqual((page / "assets/main-abc.js").read_text(), "start()")
+                self.assertIn('src="./assets/main-abc.js"', (page / "index.html").read_text())
+                self.assertFalse((page / "private.ts").exists())
+                self.assertEqual(json.loads((page / "app.json").read_text()), app)
+
+            argv = ["publish.py", str(site), "chris-arsenault/My-Game", "bucket"]
+            with (
+                patch("sys.argv", argv),
+                patch("publish.check_folder_is_free") as check,
+                patch("publish.upload", side_effect=inspect) as upload,
+                patch("builtins.print"),
+            ):
+                main()
+                upload.assert_called_once()
+                check.assert_called_once_with("bucket", upload.call_args.args[2])
+
     def test_an_existing_bzedhub_caller_still_publishes_the_home_page(self):
         with tempfile.TemporaryDirectory() as directory:
             (Path(directory) / "index.html").write_text("<head></head>")

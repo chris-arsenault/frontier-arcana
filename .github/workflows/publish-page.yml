@@ -9,6 +9,10 @@ on:
         type: string
         default: single
         description: Publish the repository root (single) or each app under apps/ (folders).
+      artifact:
+        type: string
+        default: ""
+        description: Name of a static site artifact from this run. Omit to publish checked-in files.
 
 permissions:
   id-token: write
@@ -21,10 +25,18 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - name: Check out page sources
+        if: inputs.artifact == ''
+        uses: actions/checkout@v6
         with:
           path: app
           persist-credentials: false
+      - name: Download the built site
+        if: inputs.artifact != ''
+        uses: actions/download-artifact@v8
+        with:
+          name: ${{ inputs.artifact }}
+          path: app
       - uses: actions/checkout@v6
         with:
           repository: chris-arsenault/frontier-arcana

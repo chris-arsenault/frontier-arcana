@@ -16,7 +16,7 @@ keys or settings to ask anyone for.
   `https://frontierarcana.com/tarot-terminal/`. Choose the name with care:
   renaming the repository later publishes a second copy and leaves the old one.
 - **The page is public, even from a private repository.** Everything in the
-  repository is published except Markdown files and names that start with a dot.
+  repository is published by default except Markdown files and names that start with a dot.
   Move anything private out first, and tell the person if you find any.
 
 ## Set it up
@@ -78,6 +78,40 @@ files and tell them which path each one goes at.
 
 Change the files, commit, and push to `main`. The live page is replaced within a
 minute or two. Files you delete from the repository disappear from the site.
+
+## Publish an existing build
+
+For a project with its own build, pass the finished static files to the publisher.
+Keep the build in the project's existing workflow. Upload only the public output
+directory as the last step of the build job. The example assumes a job named
+`build` that produces `dist/index.html` and uses paths relative to the page.
+
+```yaml
+      - uses: actions/upload-artifact@v7
+        with:
+          name: site
+          path: dist/
+          if-no-files-found: error
+```
+
+Add this job under `jobs` in the same workflow. Only the publisher needs
+permission to request an identity token.
+
+```yaml
+  publish:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    permissions: { id-token: write, contents: read }
+    uses: chris-arsenault/frontier-arcana/.github/workflows/publish-page.yml@main
+    with:
+      artifact: site
+```
+
+The publisher downloads the named artifact from this run into an empty directory.
+It never checks out the caller's source in this mode. A missing artifact fails
+the job. The same ownership, metadata and public-file rules apply. For multiple
+pages, include `apps/<name>/index.html` inside the artifact and set `layout: folders`.
+Omit `artifact` to use checked-in files as before.
 
 ## Keep several pages in one repository
 
